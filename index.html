@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CVGlowAI — Professional CV & LinkedIn Optimization</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">CVGlow<span>AI</span></div>
+        <nav>
+            <a href="#how-it-works">How It Works</a>
+            <a href="#optimize-form">Get Optimized</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="badge">AI-Powered Career Optimization</div>
+        <h1>Turn Your CV & LinkedIn Into Interview Magnets</h1>
+        <p>Submit your current CV, LinkedIn profile, and target job description. CVGlowAI analyzes ATS compatibility,
+            keyword gaps, and phrasing to deliver an actionable optimization report.</p>
+    </section>
+
+    <section class="steps" id="how-it-works">
+        <div class="step-card">
+            <div class="step-num">Step 01</div>
+            <h3>Share Your Details</h3>
+            <p>Upload your current CV and paste the job description you're targeting.</p>
+        </div>
+        <div class="step-card">
+            <div class="step-num">Step 02</div>
+            <h3>AI Gap Analysis</h3>
+            <p>Our engine cross-checks your profile against ATS keywords and role requirements.</p>
+        </div>
+        <div class="step-card">
+            <div class="step-num">Step 03</div>
+            <h3>Actionable Report</h3>
+            <p>Receive a structured CV blueprint and LinkedIn fixes directly in your inbox.</p>
+        </div>
+    </section>
+
+    <main class="container" id="optimize-form">
+        <div class="card">
+            <div class="form-header">
+                <h2>Professional CV & LinkedIn Optimization</h2>
+                <button type="button" class="btn-secondary" id="sampleBtn">Load Sample Data</button>
+            </div>
+
+            <form id="cvForm">
+                <div class="grid-2">
+                    <div class="field">
+                        <label for="fullName">Full Name</label>
+                        <input type="text" id="fullName" placeholder="e.g. Lerato Mokoena" />
+                    </div>
+                    <div class="field">
+                        <label for="email">Email <span class="req">*</span></label>
+                        <input type="email" id="email" required placeholder="you@example.com" />
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="field">
+                        <label for="phone">Phone Number <span class="req">*</span></label>
+                        <input type="tel" id="phone" required placeholder="+27 82 000 0000" />
+                    </div>
+                    <div class="field">
+                        <label for="linkedin">LinkedIn Profile URL <span class="req">*</span></label>
+                        <input type="url" id="linkedin" required placeholder="https://linkedin.com/in/yourprofile" />
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="field">
+                        <label for="currentTitle">Current Job Title <span class="req">*</span></label>
+                        <input type="text" id="currentTitle" required placeholder="e.g. Junior IT Support" />
+                    </div>
+                    <div class="field">
+                        <label for="targetPosition">Target Position <span class="req">*</span></label>
+                        <input type="text" id="targetPosition" required
+                            placeholder="e.g. Business Intelligence Analyst" />
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="cvFile">Upload CV (PDF or DOCX, max 10 MB) <span class="req">*</span></label>
+                    <input type="file" id="cvFile" accept=".pdf,.doc,.docx" />
+                </div>
+
+                <div class="field">
+                    <label for="jobDesc">Job Description <span class="req">*</span></label>
+                    <textarea id="jobDesc" required placeholder="Paste the full job description here..."></textarea>
+                </div>
+
+                <div class="checkbox-row">
+                    <input type="checkbox" id="consent" required />
+                    <label for="consent" class="consent-label">
+                        I consent to the collection and processing of my information for CV optimization services. <span
+                            class="req">*</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-primary">Generate Optimization Report</button>
+            </form>
+        </div>
+
+        <div class="card" id="loading">
+            <div class="loader-box">
+                <div class="spinner"></div>
+                <h3>Analyzing your CV & Job Description...</h3>
+                <p class="muted-text">Extracting ATS keywords and structuring recommendations.</p>
+            </div>
+        </div>
+
+        <div class="card" id="report">
+            <div class="report-header">
+                <div>
+                    <h2 id="repTitle">Optimization Report</h2>
+                    <p id="repSubtitle" class="muted-text"></p>
+                </div>
+                <div class="score-pill">ATS Match: 78% → 94%</div>
+            </div>
+
+            <div class="report-section">
+                <h3>1. Recommended Professional Summary</h3>
+                <p id="repSummary" class="summary-box"></p>
+            </div>
+
+            <div class="report-section">
+                <h3>2. Priority ATS Keywords to Add</h3>
+                <p class="muted-text">Extracted from your target job description:</p>
+                <div class="tag-list" id="repKeywords"></div>
+            </div>
+
+            <div class="report-section">
+                <h3>3. Key CV Fixes & Action Items</h3>
+                <ul id="repFixes"></ul>
+            </div>
+
+            <div class="report-section">
+                <h3>4. LinkedIn Optimization Pointers</h3>
+                <ul id="repLinkedin"></ul>
+            </div>
+
+            <div class="email-notice" id="repEmailNotice"></div>
+        </div>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
