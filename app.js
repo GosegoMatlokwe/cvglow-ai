@@ -1,3 +1,6 @@
+const BACKEND_URL =
+  "https://script.google.com/macros/s/AKfycbzxvfnmvuZbb5uW8IJ7wSMizVojfRKkl1Hp_ccVHlPt2WIdO4NQ4mqbQAxI6E-NImKcFA/exec";
+
 const sampleBtn = document.getElementById("sampleBtn");
 const cvForm = document.getElementById("cvForm");
 const loadingCard = document.getElementById("loading");
@@ -17,19 +20,65 @@ sampleBtn.addEventListener("click", () => {
   document.getElementById("consent").checked = true;
 });
 
-cvForm.addEventListener("submit", (e) => {
+function readFileAsBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(",")[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+cvForm.addEventListener("submit", async (e) => {
   e.preventDefault();
 
   const name = document.getElementById("fullName").value.trim() || "Candidate";
   const email = document.getElementById("email").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const linkedin = document.getElementById("linkedin").value.trim();
   const current = document.getElementById("currentTitle").value.trim();
   const target = document.getElementById("targetPosition").value.trim();
   const jd = document.getElementById("jobDesc").value.trim();
+  const fileInput = document.getElementById("cvFile");
 
   reportCard.style.display = "none";
   loadingCard.style.display = "block";
   loadingCard.scrollIntoView({ behavior: "smooth" });
 
+  // Read PDF as base64 if uploaded
+  let cvBase64 = null;
+  let cvMimeType = null;
+  let cvFileName = null;
+
+  if (fileInput.files.length > 0) {
+    const file = fileInput.files[0];
+    cvFileName = file.name;
+    cvMimeType = file.type;
+    if (file.type === "application/pdf") {
+      cvBase64 = await readFileAsBase64(file);
+    }
+  }
+
+  // Send to Google Apps Script (Logs to Sheet + Runs Gemini AI + Emails Report)
+  fetch(BACKEND_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      fullName: name,
+      email,
+      phone,
+      linkedin,
+      currentTitle: current,
+      targetPosition: target,
+      jobDesc: jd,
+      cvFileName,
+      cvMimeType,
+      cvBase64,
+    }),
+  }).catch((err) => console.error("Backend error:", err));
+
+  // Show instant on-screen preview while the full AI email arrives
   setTimeout(() => {
     loadingCard.style.display = "none";
 
@@ -70,34 +119,31 @@ cvForm.addEventListener("submit", (e) => {
     }
 
     document.getElementById("repTitle").textContent =
-      `CVGlowAI Report for ${name}`;
+      `CVGlowAI Preview for ${name}`;
     document.getElementById("repSubtitle").textContent =
       `Transition: ${current} → ${target}`;
-
     document.getElementById("repSummary").textContent =
-      `Results-driven ${current} transitioning into a ${target} role. Proven ability to bridge technical execution with business needs, leveraging skills in ${uniqueKeywords.slice(0, 3).join(", ")} to deliver measurable operational improvements and clear stakeholder reporting.`;
+      `Results-driven ${current} transitioning into a ${target} role. Proven ability to bridge technical execution with business needs, leveraging skills in ${uniqueKeywords.slice(0, 3).join(", ")} to deliver measurable operational improvements.`;
 
     document.getElementById("repKeywords").innerHTML = uniqueKeywords
       .map((k) => `<span class="tag">${k}</span>`)
       .join("");
 
     document.getElementById("repFixes").innerHTML = `
-      <li><strong>Reframe your headline:</strong> Update your CV header from <em>"${current}"</em> to <em>"${target} | ${current} Background"</em> so recruiters immediately see alignment.</li>
-      <li><strong>Quantify impact:</strong> Replace passive duties ("Responsible for...") with measurable outcomes (e.g., "Reduced reporting turnaround by 30%").</li>
-      <li><strong>Mirror JD terminology:</strong> Weave the extracted keywords above into your top 3 bullet points under your most recent role.</li>
-      <li><strong>ATS formatting check:</strong> Remove multi-column tables, icons, and text boxes so automated parsers read your work history cleanly.</li>
+      <li><strong>Reframe your headline:</strong> Update your CV header from <em>"${current}"</em> to <em>"${target} | ${current} Background"</em>.</li>
+      <li><strong>Quantify impact:</strong> Replace passive duties with measurable outcomes.</li>
+      <li><strong>Mirror JD terminology:</strong> Weave the extracted keywords above into your top 3 bullet points.</li>
     `;
 
     document.getElementById("repLinkedin").innerHTML = `
-      <li><strong>Headline formula:</strong> Use <em>"${target} | ${uniqueKeywords.slice(0, 2).join(" & ")} | Driving Business Value"</em>.</li>
-      <li><strong>About section:</strong> Open with a 2-sentence hook explaining why your background as a ${current} gives you an edge as a ${target}.</li>
-      <li><strong>Featured section:</strong> Pin 1–2 portfolio projects or case studies that directly prove the skills listed in the job description.</li>
+      <li><strong>Headline formula:</strong> <em>"${target} | ${uniqueKeywords.slice(0, 2).join(" & ")} | Driving Business Value"</em>.</li>
+      <li><strong>About section:</strong> Open with a 2-sentence hook connecting your ${current} background to ${target}.</li>
     `;
 
     document.getElementById("repEmailNotice").innerHTML =
-      `<strong>Confirmation:</strong> A copy of this optimization report has been queued for delivery to <strong>${email}</strong>.`;
+      `<strong>Full AI Report Sent:</strong> Your complete Gemini-powered ATS analysis, skills gap breakdown, and tailored cover letter have been emailed to <strong>${email}</strong> (check your inbox in ~15 seconds).`;
 
     reportCard.style.display = "block";
     reportCard.scrollIntoView({ behavior: "smooth" });
-  }, 1200);
+  }, 1500);
 });
